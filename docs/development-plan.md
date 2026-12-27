@@ -1,8 +1,10 @@
-# Migreringsplan 1.6.33
+# Migreringsplan – GPT Byggaren 1.7.1
 
-1. Inventera 1.5-kontrakt, instruktioner och Knowledge.
-2. Normalisera modern projektmodell och bevara original.
-3. Kör originalmotorns självtest och installera den.
-4. Bygg fem distributionsmål från samma kanoniska instruktion.
-5. Uppdatera dokumentation, workflow och filhygien.
-6. Slutverifiera deterministisk lint, distributionsvalidering och hostparitet; godkänn release först efter verifierat resultat.
+1. Inventera 1.6.33-kontraktet och befintliga fyra Skills.
+2. Aktivera sjätte distributionsmålet (Claude Plugin), behåll domänfiler och deklarera explicit Skill-resursisolering.
+3. Verifiera och installera originalmotorn 1.7.1; ingen separat projektspecifik motor.
+4. Bygg sex distributioner och projekt-ZIP, kontrollera startskill och namn.
+5. Uppdatera dokumentation, CI och filhygien; bevara historiska kontrakt och projektspecifika regressionstester.
+6. Slutverifiera lint, paketering, G03-fixturer och distributioner. CI och funktionella värdtester är separata från lokal strukturell verifiering.
+
+Nästa steg efter lokal verifiering: granska PR och CI, därefter testa de sex värdmiljöerna.

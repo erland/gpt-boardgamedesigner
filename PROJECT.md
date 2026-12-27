@@ -1,7 +1,9 @@
 # Brädspelsdesigner
 
-Assistent för utveckling av brädspel från idé och regelbok till speltest, balans och print-and-play.
+Projektversion 1.3.0; kanonisk byggmotor GPT Byggaren 1.7.1.
 
-Kanonisk instruktion: `assistant/instructions.md`. Domain Knowledge: `knowledge/`. Tidigare 1.5-kontrakt bevarat i `gpt-project-legacy-1.5.yaml`; äldre dokumentation och skript bevaras tills deras ersättning verifierats.
+Kanoniska instruktioner: `canonical/core.md` och fyra befintliga Skill-källor i `canonical/skills/`. Domänkunskap: `knowledge/`. Ursprunglig instruktion och äldre Builder-material bevaras oförändrade för spårbarhet.
 
-Fem moderna mål: Chat ZIP, Claude Projects, Claude Skills, OpenCode och OpenAI Plugin. Legacy Custom GPT är historisk, inte aktiv. För Script-runtime finns inget verifierat separat engine-behov; gamla `scripts/` används som bygg/valideringsverktyg och är inte runtime-verktyg.
+Sex aktiva mål: Chat, OpenAI Plugin, Claude Projects, Claude Skills, Claude Plugin och OpenCode. Claude Plugin har en genererad startskill. Historisk Custom GPT är inaktiv. Ingen separat projektspecifik Engine: bygg- och testskript är inte runtimeverktyg.
+
+Auktoritativ konfiguration: `gpt-project.yaml`; status: `project-status.yaml`.

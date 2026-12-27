@@ -37,6 +37,7 @@ def main():
         for target, base in (
             ("plugin", root / "build/plugin/skills"),
             ("claude-skills", root / "build/claude-skills/skills"),
+            ("claude-plugin", root / "build/claude-plugin/skills"),
             ("opencode", root / "build/opencode/.opencode/skills"),
         ):
             dest = base / sid
@@ -50,12 +51,24 @@ def main():
             for ref in item.get("references", []):
                 if not (dest / "references" / Path(ref).name).is_file():
                     errors.append(f"{target}: missing {sid} reference {ref}")
+    plugin_dir = root / "build/claude-plugin"
+    import json
+    manifest = json.loads((plugin_dir / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    project_id = cfg["project"]["id"]
+    if manifest.get("name") != project_id:
+        errors.append("Claude Plugin name differs from project ID")
+    start = (plugin_dir / "skills/start/SKILL.md").read_text(encoding="utf-8")
+    if "name: start" not in start or "disable-model-invocation: true" not in start:
+        errors.append("Claude Plugin start is not a user-invocable router")
+    for sid in ids:
+        if f"/{project_id}:{sid}" not in start:
+            errors.append(f"Claude start: missing route to {sid}")
     if errors:
         print("MODULAR SKILLS PACKAGING: FAIL")
         for error in errors:
             print("- " + error)
         return 1
-    print(f"MODULAR SKILLS PACKAGING: PASS ({len(defs)} skills, 3 native-skill distributions)")
+    print(f"MODULAR SKILLS PACKAGING: PASS ({len(defs)} skills, 4 native-skill distributions)")
     print("Chat/Claude Project textual fallbacks and functional host parity NOT VERIFIED by this check")
     return 0
 
