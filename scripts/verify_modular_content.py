@@ -10,6 +10,7 @@ CONFIG = yaml.safe_load((ROOT / "gpt-project.yaml").read_text(encoding="utf-8"))
 NATIVE = {
     "plugin": ROOT / "build/plugin/skills",
     "claude_skills": ROOT / "build/claude-skills/skills",
+    "claude_plugin": ROOT / "build/claude-plugin/skills",
     "opencode": ROOT / "build/opencode/.opencode/skills",
 }
 FALLBACK = {
@@ -44,7 +45,7 @@ def main():
             if not ok:
                 failures.append(f"{runtime}/{sid}: behavior excerpt missing")
             # OpenCode keeps core in AGENTS.md; standalone Plugin/Claude Skills must carry it themselves.
-            if runtime in ("plugin", "claude_skills"):
+            if runtime in ("plugin", "claude_skills", "claude_plugin"):
                 text = compact(target.read_text(encoding="utf-8")) if target.is_file() else ""
                 found = sum(p in text for p in core_probes)
                 report["results"][f"{runtime}/{sid}/core"] = {

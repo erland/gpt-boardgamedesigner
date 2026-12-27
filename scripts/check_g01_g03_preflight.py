@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline, deterministic preflight for G01 and G03 across the five packaged runtimes.
+"""Offline, deterministic preflight for G01 and G03 across the six packaged runtimes.
 
 This verifies packaged instructions/resources, not generated answers or host behavior.
 """
@@ -15,6 +15,7 @@ RUNTIMES = {
     "plugin": ("plugin.json",),
     "claude-project": ("project/instructions.md",),
     "claude-skills": ("runtime-contract.json",),
+    "claude-plugin": (".claude-plugin/plugin.json", "skills/start/SKILL.md"),
     "opencode": ("AGENTS.md",),
 }
 
@@ -48,7 +49,7 @@ def main() -> int:
     files = sorted(dist.glob("*.zip"))
     checks = {}
     for runtime, required in RUNTIMES.items():
-        matches = [p for p in files if f"-{runtime}-" in p.name]
+        matches = [p for p in files if p.name.startswith(f"boardgamedesigner-{runtime}-") and p.name.removeprefix(f"boardgamedesigner-{runtime}-")[0:1].isdigit()]
         if not matches:
             # Engine naming can vary: preserve an explicit NOT VERIFIED rather than guessing.
             checks[runtime] = {"archive": None, "zip_integrity": "NOT VERIFIED",
@@ -62,7 +63,7 @@ def main() -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 1 if any(c["zip_integrity"] == "FAIL" or c["entrypoints"] == "FAIL"
+    return 1 if any(c["zip_integrity"] != "PASS" or c["entrypoints"] != "PASS"
                     for c in checks.values()) else 0
 
 if __name__ == "__main__":

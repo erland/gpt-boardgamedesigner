@@ -1,85 +1,45 @@
-# Brädspelsdesigner GPT
+# Brädspelsdesigner
 
-Detta repository innehåller den aktuella konfigurationen och Knowledge för Custom GPT:n **Brädspelsdesigner**, tillsammans med stöd för portabel Chat-distribution och versionsmärkta GitHub Releases.
+Assistent för idéutveckling, spelmekanik, regler, speltest, balans och print-and-play. Projektet använder GPT Byggaren **1.7.1**, med projektversion **1.3.0**.
 
-## Aktuell GPT-konfiguration
+## Distributioner
 
-Viktigaste filen inför GPT Builder är:
+Alla byggs från samma kanoniska källor. Filnamnen använder projekt-ID `boardgamedesigner` utan gpt-prefix.
 
-```text
-preflight/COPY_TO_GPT_BUILDER.md
-```
+| Mål | ZIP (version 1.3.0) |
+|---|---|
+| ChatGPT Chat | `boardgamedesigner-chat-1.3.0.zip` |
+| OpenAI Plugin | `boardgamedesigner-plugin-1.3.0.zip` |
+| Claude Projects | `boardgamedesigner-claude-project-1.3.0.zip` |
+| Claude Skills | `boardgamedesigner-claude-skills-1.3.0.zip` |
+| Claude Plugin | `boardgamedesigner-claude-plugin-1.3.0.zip` |
+| OpenCode | `boardgamedesigner-opencode-1.3.0.zip` |
 
-Den slutliga instruktionen finns i:
+Claude Plugin erbjuder `/boardgamedesigner:start` för automatisk routing till game-design, rules-playtest, print-and-play eller project-lifecycle. Direktanrop är också möjliga.
 
-```text
-gpt-final-config/final-instructions-under-8000-chars.md
-```
+## Källor och byggen
 
-Conversation starters finns i:
+- `gpt-project.yaml` är auktoritativt distributionskontrakt.
+- `canonical/core.md` och `canonical/skills/*/behavior.md` är kanoniska instruktioner.
+- `knowledge/` innehåller domänkunskap; de 15 numrerade filerna i `gpt-builder-upload/` och dess index är historiskt Builder-material.
+- `assistant/instructions.md` och `gpt-final-config/` bevaras för spårbarhet, inte som alternativa aktiva instruktioner.
+- `runtime-distribution-registry.yaml` och 1.5-kontrakten är historiska, inte aktiva buildkontrakt.
 
-```text
-gpt-final-config/final-conversation-starters.md
-```
-
-Knowledge som laddas upp finns i:
-
-```text
-gpt-builder-upload/
-```
-
-Mappen innehåller 15 numrerade Knowledge-filer samt `KNOWLEDGE_INDEX.md`, totalt 16 filer.
-
-## Aktuellt testunderlag
-
-- `gpt-final-config/final-test-matrix.md` – sammanfattad testmatris för GPT-konfigurationen.
-- `tests/all-test-prompts.md` – samlade regressionstestprompter.
-- `tests/release-and-build-workflow-test-prompts.md` – riktade tester för release-/build-arbetsflödet.
-
-Historiska stegvisa arbetsanteckningar och separata stegtestfiler ligger inte längre i repositoryt; Git-historiken används för dem.
-
-## Käll- och uppladdningsmaterial
-
-`knowledge/` innehåller de namngivna kunskapsdokumenten utan uppladdningsprefix. `gpt-builder-upload/` är den faktiska uppsättning som används vid installation i GPT Builder.
-
-## Portabel Chat-distribution och releaser
-
-Repositoryt bygger två distributioner från samma aktuella GPT-underlag:
-
-- `bradspelsdesigner-custom-gpt-vX.Y.Z.zip` – för GPT Builder. Slutlig instruktion, conversation starters och samtliga 16 Knowledge-filer kopieras byte-identiskt från källorna.
-- `bradspelsdesigner-chat-vX.Y.Z.zip` – för en vanlig ChatGPT-konversation. Börja med `START-HERE.md`.
-
-Lokalt eller vid vanlig push/PR används versionen i `VERSION`:
+CI installerar den exakt versionslåsta originalmotorn, kör självtest och lint, bygger projekt-ZIP plus sex distributioner och verifierar artefakter. Lokalt används den installerade motorn:
 
 ```bash
-python3 scripts/build_distributions.py
-python3 scripts/validate_distributions.py
+export PYTHONDONTWRITEBYTECODE=1
+python -m pip install PyYAML jsonschema
+python scripts/build_distributions.py --version "$(cat VERSION)"
+python scripts/finalize_opencode.py
+python scripts/validate_distributions.py
+python scripts/validate_generated_delivery.py --project-root . --dist-dir dist --require-current-targets
+python scripts/validate_modular_skills_packaging.py
+python scripts/verify_modular_content.py
+python -m unittest discover -s tests -p 'test_g03_zip_inventory.py' -v
+python scripts/check_g01_g03_preflight.py
 ```
 
-Vid en publicerad GitHub Release används release-taggen som versionskälla. En release med taggen `v1.1.0` bygger och bifogar automatiskt:
+Vid GitHub Release styr taggen versionsnumret; annars används `VERSION`. Custom GPT är inte ett aktivt distributionsmål. Ingen separat projektspecifik Engine behövs: skripten är bygg- och testverktyg, inte deklarerade runtimeverktyg.
 
-```text
-bradspelsdesigner-custom-gpt-v1.1.0.zip
-bradspelsdesigner-chat-v1.1.0.zip
-```
-
-Taggen måste följa `v<semver>`, exempelvis `v1.0.0` eller `v1.2.3`.
-
-## GPT Byggaren 1.5.0
-
-Migreringen är **7/7 komplett**. Canonical instruktion finns i `assistant/instructions.md`; legacy-källan `gpt-final-config/final-instructions-under-8000-chars.md` bevaras. Build, validering och aktivt distributionsset härleds från `runtime-distribution-registry.yaml`.
-
-Bevarat genom migreringen:
-- version `1.0.0`
-- 16/16 GPT Builder-Knowledge-filer
-- instruktion under 8000 tecken
-- projekt-zip som arbetsmodell
-- källfiler framför genererad output
-- uppdatering av `PROJECT_STATUS.md` och `CHANGELOG.md`
-- print-and-play-principer
-- regelboksstruktur
-- playtest och balansarbete
-- guidat nybörjarläge
-- release/build-arbetsflöde
-
-Aktiva runtimes är Chat och Custom GPT. OpenCode är compatibility-bedömd som equivalent candidate men inte aktiv. Claude Projects och OpenAI Plugin är reduced candidates och inte aktiva distributionsmål.
+Se [status](STATUS.md), [projekt](PROJECT.md) och [migrationsplan](docs/development-plan.md). Strukturell verifiering är inte funktionell hostparitet.

@@ -87,6 +87,9 @@
         },
         "additionalProperties": false
       }
+    },
+    "resource_policy": {
+      "const": "explicit"
     }
   },
   "additionalProperties": false
